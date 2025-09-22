@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웨딩 초대장</title>
+  <meta name="description" content="소중한 분들을 모시는 결혼식 초대장입니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #FAF7F5; --text: #1F1A1A; --muted: #6E6764; --accent: #C9A227; --rose: #E6D6CF; --card: #FFFFFF; --border: #EFE7E3; --shadow: 0 10px 30px rgba(31,26,26,.06); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 840px; margin: 0 auto; padding: 20px; }
+
+    /* Hero */
+    .hero { position: relative; text-align: center; padding: 56px 16px 28px; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 260px; background:
+      radial-gradient(60% 60% at 50% 0%, rgba(201,162,39,.10) 0%, rgba(201,162,39,0) 70%),
+      radial-gradient(60% 60% at 50% 0%, rgba(230,214,207,.45) 0%, rgba(230,214,207,0) 70%);
+      pointer-events: none; }
+    .subtitle { color: var(--muted); letter-spacing: .2em; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; }
+    .names { font-family: 'Noto Serif KR', serif; font-weight: 600; font-size: 36px; }
+    .divider { width: 120px; height: 1px; background: linear-gradient(90deg, rgba(0,0,0,0), var(--accent), rgba(0,0,0,0)); margin: 16px auto; }
+    .date { color: var(--muted); margin-top: 6px; font-size: 14px; }
+
+    /* Countdown */
+    .countdown { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+    .countdown .unit { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 64px; text-align: center; box-shadow: var(--shadow); }
+    .countdown .num { font-size: 22px; font-weight: 700; font-family: 'Noto Serif KR', serif; }
+    .countdown .label { font-size: 12px; color: var(--muted); }
+
+    /* Sections */
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 18px 0; box-shadow: var(--shadow); }
+    .section h2 { margin: 0 0 12px 0; font-size: 18px; font-family: 'Noto Serif KR', serif; font-weight: 600; letter-spacing: .02em; }
+    .message { white-space: pre-line; line-height: 1.9; font-size: 15px; }
+
+    .details-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .details-list li { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; }
+    .badge { font-size: 12px; color: var(--muted); }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 999px; background: var(--accent); color: #fff; border: none; cursor: pointer; box-shadow: var(--shadow); }
+    .btn.secondary { background: #F6F4F2; color: #3a3a3a; border: 1px solid var(--border); }
+
+    /* Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gallery a { display: block; position: relative; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; aspect-ratio: 1; box-shadow: var(--shadow); }
+
+    /* Accounts */
+    .accounts .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .accounts .item:last-child { border-bottom: none; }
+    .small { font-size: 12px; color: var(--muted); }
+
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin: 28px 0; }
+
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(34, 34, 34, 0.92); color: #fff; padding: 10px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    .toast.show { opacity: 1; }
+
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+    .lightbox.show { opacity: 1; pointer-events: auto; }
+    .lightbox .frame { position: relative; max-width: 92vw; max-height: 86vh; }
+    .lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .lightbox .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.85); border: none; border-radius: 999px; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer; }
+    .lightbox .prev { left: -56px; }
+    .lightbox .next { right: -56px; }
+    .lightbox .close { position: absolute; top: -52px; right: -8px; background: rgba(255,255,255,.9); border: none; border-radius: 999px; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }
+
+    @media (min-width: 768px) {
+      .names { font-size: 44px; }
+      .countdown .num { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="subtitle">Wedding Invitation</div>
+      <div class="names" id="names"></div>
+      <div class="divider"></div>
+      <div class="date" id="dateText"></div>
+      <div class="countdown" id="countdown">
+        <div class="unit"><div class="num" id="dd">-</div><div class="label">일</div></div>
+        <div class="unit"><div class="num" id="hh">-</div><div class="label">시간</div></div>
+        <div class="unit"><div class="num" id="mm">-</div><div class="label">분</div></div>
+        <div class="unit"><div class="num" id="ss">-</div><div class="label">초</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>초대합니다</h2>
+      <p class="message" id="message"></p>
+    </section>
+
+    <section class="section">
+      <h2>예식 안내</h2>
+      <ul class="details-list">
+        <li><span class="badge">일시</span><span id="detailDate"></span></li>
+        <li><span class="badge">장소</span><span id="venueName"></span></li>
+        <li><span class="badge">주소</span><span id="venueAddress"></span></li>
+      </ul>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap: wrap;">
+        <a class="btn" id="mapBtn" href="#" target="_blank" rel="noopener">지도 열기</a>
+        <a class="btn secondary" id="callBtn" href="#">연락하기</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>갤러리</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section class="section">
+      <h2>마음 전하실 곳</h2>
+      <div class="accounts" id="accounts"></div>
+      <p class="small">계좌번호를 누르면 복사됩니다.</p>
+    </section>
+
+    <div class="footer">© <span id="year"></span> <span id="siteTitle"></span></div>
+  </div>
+
+  <div id="toast" class="toast">복사되었습니다</div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="frame">
+      <img id="lightboxImg" alt="사진 크게 보기" />
+      <button class="nav prev" id="prevBtn" aria-label="이전">‹</button>
+      <button class="nav next" id="nextBtn" aria-label="다음">›</button>
+      <button class="close" id="closeBtn" aria-label="닫기">✕</button>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    // 기본 데이터 (외부 JSON 실패시 사용)
+    var defaults = {
+      site: { title: '현수 · 지민 결혼합니다' },
+      couple: { groom: { name: '김현수', phone: '01012345678' }, bride: { name: '박지민', phone: '01098765432' } },
+      event: { datetime: '2025-11-22T13:00:00+09:00', timezone: 'Asia/Seoul' },
+      venue: { name: '더뷰컨벤션 3층 루체홀', address: '서울시 강남구 테헤란로 123', mapUrl: 'https://maps.google.com/?q=%EC%84%9C%EC%9A%B8%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%ED%85%8C%ED%97%A4%EB%9E%80%EB%A1%9C%20123' },
+      message: '소중한 분들을 모시고 새로운 시작을 하려 합니다.\n축복해 주시면 감사하겠습니다.',
+      gallery: [
+        'https://picsum.photos/id/1062/1200/1200',
+        'https://picsum.photos/id/1069/1200/1200',
+        'https://picsum.photos/id/1025/1200/1200',
+        'https://picsum.photos/id/1035/1200/1200',
+        'https://picsum.photos/id/1043/1200/1200',
+        'https://picsum.photos/id/1057/1200/1200'
+      ],
+      accounts: [
+        { bank: '국민', number: '123456-01-234567', holder: '김현수' },
+        { bank: '신한', number: '110-123-456789', holder: '박지민' }
+      ]
+    };
+
+    function loadJson(path) {
+      return fetch(path, { cache: 'no-cache' }).then(function(r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).catch(function() { return null; });
+    }
+
+    // 외부 JSON 병렬 로드
+    Promise.all([
+      loadJson('data/site.json'),
+      loadJson('data/couple.json'),
+      loadJson('data/event.json'),
+      loadJson('data/venue.json'),
+      loadJson('data/message.json'),
+      loadJson('data/gallery.json'),
+      loadJson('data/accounts.json')
+    ]).then(function(res) {
+      var data = {
+        site: res[0] || defaults.site,
+        couple: res[1] || defaults.couple,
+        event: res[2] || defaults.event,
+        venue: res[3] || defaults.venue,
+        message: (res[4] && res[4].message) || defaults.message,
+        gallery: res[5] || defaults.gallery,
+        accounts: res[6] || defaults.accounts
+      };
+
+      bindData(data);
+      setupInteractions(data);
+    });
+
+    function bindData(data) {
+      // 제목
+      document.title = (data.site && data.site.title) || '웨딩 초대장';
+      var siteTitleEl = document.getElementById('siteTitle');
+      if (siteTitleEl) siteTitleEl.textContent = (data.site && data.site.title) || '';
+
+      // 이름
+      var namesEl = document.getElementById('names');
+      var names = (data.couple && data.couple.groom && data.couple.groom.name && data.couple.bride && data.couple.bride.name)
+        ? (data.couple.groom.name + ' · ' + data.couple.bride.name)
+        : ((data.site && data.site.title) || '신랑 · 신부');
+      if (namesEl) namesEl.textContent = names;
+
+      // 날짜/시간
+      var eventIso = data.event && data.event.datetime;
+      var timezone = (data.event && data.event.timezone) || Intl.DateTimeFormat().resolvedOptions().timeZone;
+      function formatKoreanDate(isoString, timeZone) {
+        if (!isoString) return '';
+        var d = new Date(isoString);
+        var fmt = new Intl.DateTimeFormat('ko-KR', { timeZone: timeZone, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+        return fmt.format(d);
+      }
+      var dateText = formatKoreanDate(eventIso, timezone);
+      var dateTextEl = document.getElementById('dateText');
+      var detailDateEl = document.getElementById('detailDate');
+      if (dateTextEl) dateTextEl.textContent = dateText;
+      if (detailDateEl) detailDateEl.textContent = dateText;
+
+      // 장소/주소
+      var venueNameEl = document.getElementById('venueName');
+      var venueAddressEl = document.getElementById('venueAddress');
+      if (venueNameEl) venueNameEl.textContent = (data.venue && data.venue.name) || '';
+      if (venueAddressEl) venueAddressEl.textContent = (data.venue && data.venue.address) || '';
+
+      // 인사말
+      var messageEl = document.getElementById('message');
+      if (messageEl) messageEl.textContent = data.message || '';
+
+      // 지도 버튼
+      var mapBtn = document.getElementById('mapBtn');
+      if (mapBtn) {
+        if (data.venue && data.venue.mapUrl) mapBtn.href = data.venue.mapUrl; else mapBtn.style.display = 'none';
+      }
+
+      // 연락 버튼 (기본: 신랑 → 신부)
+      var callBtn = document.getElementById('callBtn');
+      if (callBtn) {
+        var phone = (data.couple && data.couple.groom && data.couple.groom.phone) || (data.couple && data.couple.bride && data.couple.bride.phone) || '';
+        if (phone) callBtn.href = 'tel:' + phone; else callBtn.style.display = 'none';
+      }
+
+      // 갤러리
+      var galleryEl = document.getElementById('gallery');
+      if (galleryEl) {
+        galleryEl.innerHTML = '';
+        (data.gallery || []).slice(0, 12).forEach(function(src, idx) {
+          var a = document.createElement('a');
+          a.href = src;
+          a.dataset.index = String(idx);
+          var img = new Image();
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.src = src;
+          img.alt = '웨딩 사진';
+          a.appendChild(img);
+          galleryEl.appendChild(a);
+        });
+      }
+
+      // 계좌 목록
+      var accountsEl = document.getElementById('accounts');
+      function renderAccountItem(account) {
+        var div = document.createElement('div');
+        div.className = 'item';
+        var left = document.createElement('div');
+        left.innerHTML = '<div><strong>' + (account.bank || '') + '</strong> ' + (account.number || '') + '</div>' +
+          '<div class="small">' + (account.holder || '') + '</div>';
+        var btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.type = 'button';
+        btn.textContent = '복사';
+        btn.addEventListener('click', function() {
+          var copyValue = [account.bank, account.number, account.holder].filter(Boolean).join(' ');
+          copyText(copyValue);
+        });
+        div.appendChild(left);
+        div.appendChild(btn);
+        accountsEl.appendChild(div);
+      }
+      if (accountsEl) {
+        accountsEl.innerHTML = '';
+        (data.accounts || []).forEach(renderAccountItem);
+      }
+
+      // 카운트다운 시작
+      startCountdown(eventIso);
+    }
+
+    function startCountdown(eventIso) {
+      var ddEl = document.getElementById('dd');
+      var hhEl = document.getElementById('hh');
+      var mmEl = document.getElementById('mm');
+      var ssEl = document.getElementById('ss');
+      function tick() {
+        if (!eventIso) return;
+        var now = new Date();
+        var target = new Date(eventIso);
+        var diff = target - now;
+        if (diff <= 0) {
+          ddEl.textContent = '0';
+          hhEl.textContent = '0';
+          mmEl.textContent = '0';
+          ssEl.textContent = '0';
+          return;
+        }
+        var totalSeconds = Math.floor(diff / 1000);
+        var days = Math.floor(totalSeconds / (3600 * 24));
+        var hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+        var minutes = Math.floor((totalSeconds % 3600) / 60);
+        var seconds = totalSeconds % 60;
+        ddEl.textContent = String(days);
+        hhEl.textContent = String(hours).padStart(2, '0');
+        mmEl.textContent = String(minutes).padStart(2, '0');
+        ssEl.textContent = String(seconds).padStart(2, '0');
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // 복사 & 토스트
+    var toast = document.getElementById('toast');
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() { showToast('복사되었습니다'); }).catch(function() { fallbackCopy(text); });
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('복사되었습니다');
+    }
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(function() { toast.classList.remove('show'); }, 1500);
+    }
+
+    // 라이트박스
+    function setupInteractions(data) {
+      var overlay = document.getElementById('lightbox');
+      var overlayImg = document.getElementById('lightboxImg');
+      var prevBtn = document.getElementById('prevBtn');
+      var nextBtn = document.getElementById('nextBtn');
+      var closeBtn = document.getElementById('closeBtn');
+      var galleryEl = document.getElementById('gallery');
+      var images = (data.gallery || []);
+      var current = 0;
+
+      function openAt(index) {
+        if (!images.length) return;
+        current = (index + images.length) % images.length;
+        overlayImg.src = images[current];
+        overlay.classList.add('show');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+      function close() {
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+      function next() { openAt(current + 1); }
+      function prev() { openAt(current - 1); }
+
+      if (galleryEl) {
+        galleryEl.addEventListener('click', function(e) {
+          var link = e.target.closest('a');
+          if (!link) return;
+          e.preventDefault();
+          var idx = Number(link.dataset.index || '0');
+          openAt(idx);
+        });
+      }
+      overlay.addEventListener('click', function(e) { if (e.target === overlay) close(); });
+      closeBtn.addEventListener('click', close);
+      nextBtn.addEventListener('click', next);
+      prevBtn.addEventListener('click', prev);
+      window.addEventListener('keydown', function(e) {
+        if (!overlay.classList.contains('show')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowRight') next();
+        if (e.key === 'ArrowLeft') prev();
+      });
+      // 간단한 스와이프
+      var startX = 0;
+      overlay.addEventListener('touchstart', function(e) { startX = e.touches[0].clientX; }, { passive: true });
+      overlay.addEventListener('touchend', function(e) {
+        var dx = e.changedTouches[0].clientX - startX;
+        if (dx > 40) prev(); else if (dx < -40) next();
+      });
+    }
+
+    // 푸터 연도
+    var yearEl = document.getElementById('year');
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  })();
+  </script>
+</body>
+</html>
+
+

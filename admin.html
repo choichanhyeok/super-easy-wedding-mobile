@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>웨딩 초대장 어드민</title>
+  <meta name="description" content="청첩장 내용을 브라우저에서 바로 편집하고 저장합니다.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #FAF7F5; --text: #1F1A1A; --muted: #6E6764; --accent: #C9A227; --rose: #E6D6CF; --card: #FFFFFF; --border: #EFE7E3; --shadow: 0 10px 30px rgba(31,26,26,.06); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 960px; margin: 0 auto; padding: 20px; }
+
+    /* Toolbar */
+    .toolbar { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(180%) blur(8px); background: rgba(250,247,245,.7); border-bottom: 1px solid var(--border); }
+    .toolbar-inner { display: flex; gap: 8px; align-items: center; padding: 10px 16px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 999px; background: var(--accent); color: #fff; border: none; cursor: pointer; box-shadow: var(--shadow); }
+    .btn.secondary { background: #F6F4F2; color: #3a3a3a; border: 1px solid var(--border); }
+    .note { color: var(--muted); font-size: 12px; margin-left: auto; }
+    input[type="file"] { display: none; }
+
+    /* Preview (same as main) */
+    .hero { position: relative; text-align: center; padding: 56px 16px 28px; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 260px; background:
+      radial-gradient(60% 60% at 50% 0%, rgba(201,162,39,.10) 0%, rgba(201,162,39,0) 70%),
+      radial-gradient(60% 60% at 50% 0%, rgba(230,214,207,.45) 0%, rgba(230,214,207,0) 70%);
+      pointer-events: none; }
+    .subtitle { color: var(--muted); letter-spacing: .2em; font-size: 12px; text-transform: uppercase; margin-bottom: 8px; }
+    .names { font-family: 'Noto Serif KR', serif; font-weight: 600; font-size: 36px; }
+    .divider { width: 120px; height: 1px; background: linear-gradient(90deg, rgba(0,0,0,0), var(--accent), rgba(0,0,0,0)); margin: 16px auto; }
+    .date { color: var(--muted); margin-top: 6px; font-size: 14px; }
+    .countdown { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+    .countdown .unit { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 64px; text-align: center; box-shadow: var(--shadow); }
+    .countdown .num { font-size: 22px; font-weight: 700; font-family: 'Noto Serif KR', serif; }
+    .countdown .label { font-size: 12px; color: var(--muted); }
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 18px 0; box-shadow: var(--shadow); }
+    .section h2 { margin: 0 0 12px 0; font-size: 18px; font-family: 'Noto Serif KR', serif; font-weight: 600; letter-spacing: .02em; }
+    .message { white-space: pre-line; line-height: 1.9; font-size: 15px; }
+    .details-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .details-list li { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; }
+    .badge { font-size: 12px; color: var(--muted); }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; aspect-ratio: 1; box-shadow: var(--shadow); }
+    .accounts .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--border); }
+    .accounts .item:last-child { border-bottom: none; }
+    .small { font-size: 12px; color: var(--muted); }
+    .footer { text-align: center; color: var(--muted); font-size: 12px; margin: 28px 0; }
+
+    /* Inline editors overlayed near preview */
+    .editor { margin-top: 8px; display: grid; gap: 8px; }
+    .field { display: grid; gap: 6px; }
+    .field.inline-2 { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field.inline-3 { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { font-size: 12px; color: var(--muted); }
+    input[type="text"], input[type="tel"], input[type="url"], input[type="datetime-local"], textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: #fff; box-shadow: var(--shadow);
+      font-family: inherit; font-size: 14px; color: var(--text);
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .list { display: grid; gap: 8px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .row .actions { display: flex; gap: 6px; }
+    .chip { font-size: 11px; color: var(--muted); background: #F6F4F2; border: 1px solid var(--border); padding: 6px 8px; border-radius: 999px; }
+    .sep { height: 1px; background: var(--border); margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-inner container">
+      <button id="btn-export-all" class="btn">모든 JSON 다운로드</button>
+      <label class="btn secondary" for="input-import-all">모든 JSON 불러오기</label>
+      <input id="input-import-all" type="file" accept="application/json" multiple>
+      <button id="btn-pick-folder" class="btn secondary">데이터 폴더 선택(실험적)</button>
+      <button id="btn-save-folder" class="btn">폴더에 저장</button>
+      <span id="fs-note" class="note">크롬/엣지에서만 폴더 저장 지원</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- PREVIEW + EDITORS -->
+    <section class="hero">
+      <div class="subtitle">Wedding Invitation</div>
+      <div class="names" id="names"></div>
+      <div class="divider"></div>
+      <div class="date" id="dateText"></div>
+      <div class="countdown">
+        <div class="unit"><div class="num" id="dd">-</div><div class="label">일</div></div>
+        <div class="unit"><div class="num" id="hh">-</div><div class="label">시간</div></div>
+        <div class="unit"><div class="num" id="mm">-</div><div class="label">분</div></div>
+        <div class="unit"><div class="num" id="ss">-</div><div class="label">초</div></div>
+      </div>
+      <div class="editor">
+        <div class="field">
+          <label>사이트 제목</label>
+          <input id="input-site-title" type="text" placeholder="사이트 제목">
+        </div>
+        <div class="field inline-2">
+          <div>
+            <label>신랑 이름</label>
+            <input id="input-groom-name" type="text" placeholder="신랑 이름">
+          </div>
+          <div>
+            <label>신랑 연락처</label>
+            <input id="input-groom-phone" type="tel" placeholder="010...">
+          </div>
+        </div>
+        <div class="field inline-2">
+          <div>
+            <label>신부 이름</label>
+            <input id="input-bride-name" type="text" placeholder="신부 이름">
+          </div>
+          <div>
+            <label>신부 연락처</label>
+            <input id="input-bride-phone" type="tel" placeholder="010...">
+          </div>
+        </div>
+        <div class="field inline-2">
+          <div>
+            <label>예식 일시</label>
+            <input id="input-datetime" type="datetime-local">
+          </div>
+          <div>
+            <label>타임존</label>
+            <input id="input-timezone" type="text" placeholder="Asia/Seoul">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>초대합니다</h2>
+      <p class="message" id="message"></p>
+      <div class="editor">
+        <div class="field">
+          <label>인사말</label>
+          <textarea id="input-message" placeholder="인사말을 입력하세요"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>예식 안내</h2>
+      <ul class="details-list">
+        <li><span class="badge">일시</span><span id="detailDate"></span></li>
+        <li><span class="badge">장소</span><span id="venueName"></span></li>
+        <li><span class="badge">주소</span><span id="venueAddress"></span></li>
+      </ul>
+      <div class="editor">
+        <div class="field">
+          <label>장소명</label>
+          <input id="input-venue-name" type="text" placeholder="예: 더뷰컨벤션 3층 루체홀">
+        </div>
+        <div class="field">
+          <label>주소</label>
+          <input id="input-venue-address" type="text" placeholder="주소">
+        </div>
+        <div class="field">
+          <label>지도 링크(URL)</label>
+          <input id="input-venue-map" type="url" placeholder="https://...">
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>갤러리</h2>
+      <div class="gallery" id="gallery"></div>
+      <div class="editor">
+        <div class="field">
+          <div class="chip">TIP: 이미지는 images/ 폴더에 두고 상대 경로로 넣으세요</div>
+        </div>
+        <div id="gallery-list" class="list"></div>
+        <div class="field inline-2">
+          <input id="input-new-image" type="text" placeholder="새 이미지 URL 또는 경로">
+          <button id="btn-add-image" class="btn secondary" type="button">추가</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>마음 전하실 곳</h2>
+      <div class="accounts" id="accounts"></div>
+      <p class="small">계좌번호를 누르면 복사됩니다.</p>
+      <div class="editor">
+        <div id="accounts-list" class="list"></div>
+        <div class="field inline-3">
+          <input id="input-new-bank" type="text" placeholder="은행">
+          <input id="input-new-number" type="text" placeholder="계좌번호">
+          <input id="input-new-holder" type="text" placeholder="예금주">
+        </div>
+        <div>
+          <button id="btn-add-account" class="btn secondary" type="button">계좌 추가</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">© <span id="year"></span> <span id="siteTitle"></span></div>
+  </div>
+
+  <div id="toast" class="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(34,34,34,.92);color:#fff;padding:10px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease;">완료</div>
+
+  <script>
+  (function() {
+    var state = {
+      site: { title: '' },
+      couple: { groom: { name: '', phone: '' }, bride: { name: '', phone: '' } },
+      event: { datetime: '', timezone: 'Asia/Seoul' },
+      venue: { name: '', address: '', mapUrl: '' },
+      message: '',
+      gallery: [],
+      accounts: []
+    };
+
+    function loadJson(path) {
+      return fetch(path, { cache: 'no-cache' }).then(function(r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).catch(function() { return null; });
+    }
+
+    Promise.all([
+      loadJson('data/site.json'),
+      loadJson('data/couple.json'),
+      loadJson('data/event.json'),
+      loadJson('data/venue.json'),
+      loadJson('data/message.json'),
+      loadJson('data/gallery.json'),
+      loadJson('data/accounts.json')
+    ]).then(function(res) {
+      if (res[0]) state.site = res[0];
+      if (res[1]) state.couple = res[1];
+      if (res[2]) state.event = res[2];
+      if (res[3]) state.venue = res[3];
+      if (res[4] && typeof res[4].message === 'string') state.message = res[4].message; else if (typeof res[4] === 'string') state.message = res[4];
+      if (res[5]) state.gallery = res[5];
+      if (res[6]) state.accounts = res[6];
+      bindAll();
+      startCountdown(state.event.datetime);
+    });
+
+    function fmtKorean(iso, tz) {
+      if (!iso) return '';
+      var d = new Date(iso);
+      try {
+        var f = new Intl.DateTimeFormat('ko-KR', { timeZone: tz || Intl.DateTimeFormat().resolvedOptions().timeZone, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+        return f.format(d);
+      } catch (_) {
+        return d.toLocaleString();
+      }
+    }
+
+    function toLocalDatetimeValue(iso) {
+      if (!iso) return '';
+      var d = new Date(iso);
+      var pad = function(n) { return String(n).padStart(2, '0'); };
+      var yyyy = d.getFullYear();
+      var mm = pad(d.getMonth() + 1);
+      var dd = pad(d.getDate());
+      var hh = pad(d.getHours());
+      var mi = pad(d.getMinutes());
+      return yyyy + '-' + mm + '-' + dd + 'T' + hh + ':' + mi;
+    }
+
+    function localToISOWithOffset(localValue) {
+      if (!localValue) return '';
+      var d = new Date(localValue);
+      var tzMin = -d.getTimezoneOffset();
+      var sign = tzMin >= 0 ? '+' : '-';
+      var abs = Math.abs(tzMin);
+      var hh = String(Math.floor(abs / 60)).padStart(2, '0');
+      var mm = String(abs % 60).padStart(2, '0');
+      var pad = function(n) { return String(n).padStart(2, '0'); };
+      var yyyy = d.getFullYear();
+      var mo = pad(d.getMonth() + 1);
+      var da = pad(d.getDate());
+      var ho = pad(d.getHours());
+      var mi = pad(d.getMinutes());
+      var se = pad(d.getSeconds());
+      return yyyy + '-' + mo + '-' + da + 'T' + ho + ':' + mi + ':' + se + sign + hh + ':' + mm;
+    }
+
+    function bindAll() {
+      // Title
+      document.title = (state.site && state.site.title) ? (state.site.title + ' · 관리') : '웨딩 초대장 어드민';
+      var siteTitleEl = document.getElementById('siteTitle');
+      if (siteTitleEl) siteTitleEl.textContent = state.site.title || '';
+
+      // Hero
+      var namesEl = document.getElementById('names');
+      var names = (state.couple.groom.name && state.couple.bride.name) ? (state.couple.groom.name + ' · ' + state.couple.bride.name) : '';
+      namesEl.textContent = names || '신랑 · 신부';
+
+      var dateTextEl = document.getElementById('dateText');
+      var detailDateEl = document.getElementById('detailDate');
+      var dateTxt = fmtKorean(state.event.datetime, state.event.timezone);
+      dateTextEl.textContent = dateTxt;
+      if (detailDateEl) detailDateEl.textContent = dateTxt;
+
+      // Message
+      var messageEl = document.getElementById('message');
+      messageEl.textContent = state.message || '';
+
+      // Venue
+      var venueNameEl = document.getElementById('venueName');
+      var venueAddressEl = document.getElementById('venueAddress');
+      venueNameEl.textContent = state.venue.name || '';
+      venueAddressEl.textContent = state.venue.address || '';
+
+      // Gallery preview
+      var galleryEl = document.getElementById('gallery');
+      galleryEl.innerHTML = '';
+      (state.gallery || []).slice(0, 12).forEach(function(src) {
+        var img = new Image();
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.src = src;
+        img.alt = '웨딩 사진';
+        galleryEl.appendChild(img);
+      });
+
+      // Accounts preview
+      var accountsEl = document.getElementById('accounts');
+      accountsEl.innerHTML = '';
+      (state.accounts || []).forEach(function(a) {
+        var div = document.createElement('div');
+        div.className = 'item';
+        var left = document.createElement('div');
+        left.innerHTML = '<div><strong>' + (a.bank || '') + '</strong> ' + (a.number || '') + '</div>' +
+          '<div class="small">' + (a.holder || '') + '</div>';
+        div.appendChild(left);
+        accountsEl.appendChild(div);
+      });
+
+      // Editors set values
+      document.getElementById('input-site-title').value = state.site.title || '';
+      document.getElementById('input-groom-name').value = state.couple.groom.name || '';
+      document.getElementById('input-groom-phone').value = state.couple.groom.phone || '';
+      document.getElementById('input-bride-name').value = state.couple.bride.name || '';
+      document.getElementById('input-bride-phone').value = state.couple.bride.phone || '';
+      document.getElementById('input-datetime').value = toLocalDatetimeValue(state.event.datetime);
+      document.getElementById('input-timezone').value = state.event.timezone || 'Asia/Seoul';
+
+      document.getElementById('input-message').value = state.message || '';
+      document.getElementById('input-venue-name').value = state.venue.name || '';
+      document.getElementById('input-venue-address').value = state.venue.address || '';
+      document.getElementById('input-venue-map').value = state.venue.mapUrl || '';
+
+      renderGalleryEditor();
+      renderAccountsEditor();
+    }
+
+    function renderGalleryEditor() {
+      var list = document.getElementById('gallery-list');
+      list.innerHTML = '';
+      (state.gallery || []).forEach(function(src, idx) {
+        var row = document.createElement('div');
+        row.className = 'row';
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.value = src;
+        input.addEventListener('input', function() { state.gallery[idx] = input.value; bindAll(); });
+        var actions = document.createElement('div');
+        actions.className = 'actions';
+        var up = document.createElement('button'); up.className = 'btn secondary'; up.type = 'button'; up.textContent = '▲';
+        var down = document.createElement('button'); down.className = 'btn secondary'; down.type = 'button'; down.textContent = '▼';
+        var del = document.createElement('button'); del.className = 'btn secondary'; del.type = 'button'; del.textContent = '삭제';
+        up.addEventListener('click', function() { if (idx > 0) { var t = state.gallery[idx-1]; state.gallery[idx-1] = state.gallery[idx]; state.gallery[idx] = t; bindAll(); } });
+        down.addEventListener('click', function() { if (idx < state.gallery.length-1) { var t = state.gallery[idx+1]; state.gallery[idx+1] = state.gallery[idx]; state.gallery[idx] = t; bindAll(); } });
+        del.addEventListener('click', function() { state.gallery.splice(idx,1); bindAll(); });
+        actions.appendChild(up); actions.appendChild(down); actions.appendChild(del);
+        row.appendChild(input); row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    function renderAccountsEditor() {
+      var list = document.getElementById('accounts-list');
+      list.innerHTML = '';
+      (state.accounts || []).forEach(function(a, idx) {
+        var row = document.createElement('div');
+        row.className = 'row';
+        var wrap = document.createElement('div');
+        wrap.style.display = 'grid';
+        wrap.style.gridTemplateColumns = '1fr 1fr 1fr';
+        wrap.style.gap = '8px';
+        var i1 = document.createElement('input'); i1.type = 'text'; i1.placeholder = '은행'; i1.value = a.bank || '';
+        var i2 = document.createElement('input'); i2.type = 'text'; i2.placeholder = '계좌번호'; i2.value = a.number || '';
+        var i3 = document.createElement('input'); i3.type = 'text'; i3.placeholder = '예금주'; i3.value = a.holder || '';
+        i1.addEventListener('input', function(){ state.accounts[idx].bank = i1.value; bindAll(); });
+        i2.addEventListener('input', function(){ state.accounts[idx].number = i2.value; bindAll(); });
+        i3.addEventListener('input', function(){ state.accounts[idx].holder = i3.value; bindAll(); });
+        wrap.appendChild(i1); wrap.appendChild(i2); wrap.appendChild(i3);
+        var actions = document.createElement('div'); actions.className = 'actions';
+        var del = document.createElement('button'); del.className = 'btn secondary'; del.type = 'button'; del.textContent = '삭제';
+        del.addEventListener('click', function(){ state.accounts.splice(idx,1); bindAll(); });
+        actions.appendChild(del);
+        row.appendChild(wrap); row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    // Inputs → state
+    document.addEventListener('input', function(e) {
+      var id = e.target.id;
+      if (!id) return;
+      if (id === 'input-site-title') state.site.title = e.target.value;
+      if (id === 'input-groom-name') state.couple.groom.name = e.target.value;
+      if (id === 'input-groom-phone') state.couple.groom.phone = e.target.value;
+      if (id === 'input-bride-name') state.couple.bride.name = e.target.value;
+      if (id === 'input-bride-phone') state.couple.bride.phone = e.target.value;
+      if (id === 'input-datetime') state.event.datetime = localToISOWithOffset(e.target.value);
+      if (id === 'input-timezone') state.event.timezone = e.target.value || 'Asia/Seoul';
+      if (id === 'input-message') state.message = e.target.value;
+      if (id === 'input-venue-name') state.venue.name = e.target.value;
+      if (id === 'input-venue-address') state.venue.address = e.target.value;
+      if (id === 'input-venue-map') state.venue.mapUrl = e.target.value;
+      bindAll();
+    });
+
+    // Add gallery item
+    document.getElementById('btn-add-image').addEventListener('click', function(){
+      var v = document.getElementById('input-new-image').value.trim();
+      if (!v) return;
+      state.gallery.push(v);
+      document.getElementById('input-new-image').value = '';
+      bindAll();
+    });
+
+    // Add account item
+    document.getElementById('btn-add-account').addEventListener('click', function(){
+      var bank = document.getElementById('input-new-bank').value.trim();
+      var number = document.getElementById('input-new-number').value.trim();
+      var holder = document.getElementById('input-new-holder').value.trim();
+      if (!bank && !number && !holder) return;
+      state.accounts.push({ bank: bank, number: number, holder: holder });
+      document.getElementById('input-new-bank').value = '';
+      document.getElementById('input-new-number').value = '';
+      document.getElementById('input-new-holder').value = '';
+      bindAll();
+    });
+
+    // Countdown
+    function startCountdown(eventIso) {
+      var ddEl = document.getElementById('dd');
+      var hhEl = document.getElementById('hh');
+      var mmEl = document.getElementById('mm');
+      var ssEl = document.getElementById('ss');
+      function tick() {
+        if (!state.event.datetime) return;
+        var now = new Date();
+        var target = new Date(state.event.datetime);
+        var diff = target - now;
+        if (diff <= 0) { ddEl.textContent = '0'; hhEl.textContent = '0'; mmEl.textContent = '0'; ssEl.textContent = '0'; return; }
+        var s = Math.floor(diff / 1000);
+        var days = Math.floor(s / (3600 * 24));
+        var hours = Math.floor((s % (3600 * 24)) / 3600);
+        var minutes = Math.floor((s % 3600) / 60);
+        var seconds = s % 60;
+        ddEl.textContent = String(days);
+        hhEl.textContent = String(hours).padStart(2, '0');
+        mmEl.textContent = String(minutes).padStart(2, '0');
+        ssEl.textContent = String(seconds).padStart(2, '0');
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    // Import / Export helpers
+    function download(filename, text) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    function exportAll() {
+      download('site.json', JSON.stringify(state.site, null, 2));
+      download('couple.json', JSON.stringify(state.couple, null, 2));
+      download('event.json', JSON.stringify(state.event, null, 2));
+      download('venue.json', JSON.stringify(state.venue, null, 2));
+      download('message.json', JSON.stringify({ message: state.message }, null, 2));
+      download('gallery.json', JSON.stringify(state.gallery, null, 2));
+      download('accounts.json', JSON.stringify(state.accounts, null, 2));
+      toast('모든 JSON을 다운로드했습니다');
+    }
+    document.getElementById('btn-export-all').addEventListener('click', exportAll);
+
+    document.getElementById('input-import-all').addEventListener('change', function(e) {
+      var files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      var remaining = files.length;
+      files.forEach(function(file) {
+        var reader = new FileReader();
+        reader.onload = function() {
+          try {
+            var data = JSON.parse(String(reader.result || '{}'));
+            if (file.name.includes('site')) state.site = data;
+            else if (file.name.includes('couple')) state.couple = data;
+            else if (file.name.includes('event')) state.event = data;
+            else if (file.name.includes('venue')) state.venue = data;
+            else if (file.name.includes('message')) state.message = data.message || '';
+            else if (file.name.includes('gallery')) state.gallery = Array.isArray(data) ? data : [];
+            else if (file.name.includes('accounts')) state.accounts = Array.isArray(data) ? data : [];
+          } catch (_) {}
+          remaining -= 1; if (remaining === 0) { bindAll(); toast('불러오기가 완료되었습니다'); }
+        };
+        reader.readAsText(file);
+      });
+      e.target.value = '';
+    });
+
+    // File System Access API (optional)
+    var dirHandle = null;
+    var supportsFS = 'showDirectoryPicker' in window;
+    document.getElementById('fs-note').textContent = supportsFS ? '선택 후 저장하면 data/*.json에 바로 씁니다' : '크롬/엣지에서만 폴더 저장 지원';
+
+    async function pickFolder() {
+      if (!supportsFS) { toast('브라우저에서 지원하지 않습니다'); return; }
+      try {
+        dirHandle = await window.showDirectoryPicker();
+        toast('폴더가 선택되었습니다');
+      } catch (e) { dirHandle = null; }
+    }
+    async function saveFileInDir(filename, content) {
+      if (!dirHandle) throw new Error('no dir');
+      // Try data subfolder first
+      var targetDir = dirHandle;
+      try { targetDir = await dirHandle.getDirectoryHandle('data', { create: true }); } catch (_) {}
+      var fileHandle = await targetDir.getFileHandle(filename, { create: true });
+      var writable = await fileHandle.createWritable();
+      await writable.write(new Blob([content], { type: 'application/json' }));
+      await writable.close();
+    }
+    async function saveAllToFolder() {
+      if (!dirHandle) { toast('먼저 폴더를 선택해주세요'); return; }
+      try {
+        await saveFileInDir('site.json', JSON.stringify(state.site, null, 2));
+        await saveFileInDir('couple.json', JSON.stringify(state.couple, null, 2));
+        await saveFileInDir('event.json', JSON.stringify(state.event, null, 2));
+        await saveFileInDir('venue.json', JSON.stringify(state.venue, null, 2));
+        await saveFileInDir('message.json', JSON.stringify({ message: state.message }, null, 2));
+        await saveFileInDir('gallery.json', JSON.stringify(state.gallery, null, 2));
+        await saveFileInDir('accounts.json', JSON.stringify(state.accounts, null, 2));
+        toast('폴더에 저장 완료');
+      } catch (e) { console.error(e); toast('저장 중 오류 발생'); }
+    }
+    document.getElementById('btn-pick-folder').addEventListener('click', pickFolder);
+    document.getElementById('btn-save-folder').addEventListener('click', saveAllToFolder);
+
+    // Toast
+    var toastEl = document.getElementById('toast');
+    function toast(msg) { toastEl.textContent = msg; toastEl.style.opacity = '1'; clearTimeout(toastEl._t); toastEl._t = setTimeout(function(){ toastEl.style.opacity = '0'; }, 1500); }
+
+    // Footer year
+    document.getElementById('year').textContent = String(new Date().getFullYear());
+  })();
+  </script>
+</body>
+</html>
+
+
+
